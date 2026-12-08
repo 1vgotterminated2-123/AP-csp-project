@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>PatternMind — Human vs Machine Perception Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">P</span><span>PatternMind<small>PERCEPTION LAB</small></span></a>
+    <nav><a href="#lab">Experiment</a><a href="#research">Research</a><a href="#about">About</a></nav>
+    <span class="status"><i></i> LOCAL SESSION</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">HUMAN × MACHINE · EXPERIMENT 001</div>
+      <h1>Who sees the<br><em>pattern first?</em></h1>
+      <p>Explore how people and image classifiers interpret visual patterns — and discover where their predictions diverge.</p>
+      <div class="hero-meta"><span>01 / CLASSIFICATION</span><span>NO ACCOUNT REQUIRED</span><span>SESSION-ONLY DATA</span></div>
+    </section>
+
+    <section class="workspace" id="lab">
+      <div class="section-heading"><div><div class="eyebrow">LIVE EXPERIMENT</div><h2>Pattern recognition</h2></div><div class="round-count" id="roundLabel">ROUND 01 / 08</div></div>
+      <div class="lab-grid">
+        <article class="panel challenge-panel">
+          <div class="panel-head"><span>VISUAL STIMULUS</span><span class="tag" id="conditionTag">ORIGINAL</span></div>
+          <div class="stimulus-wrap"><canvas id="stimulus" width="640" height="420" aria-label="Visual pattern challenge"></canvas></div>
+          <div class="stimulus-caption"><span id="stimulusName">Geometric arrangement</span><span id="conditionName">Unmodified image</span></div>
+          <div class="controls">
+            <label for="condition">Image condition</label>
+            <select id="condition">
+              <option value="original">Original</option>
+              <option value="rotate">Rotated 25°</option>
+              <option value="dim">Low brightness</option>
+              <option value="noise">Visual noise</option>
+              <option value="blur">Soft blur</option>
+            </select>
+            <button class="button secondary" id="newChallenge">New challenge ↗</button>
+          </div>
+          <div class="answer-area">
+            <div class="answer-title">YOUR PREDICTION <span>Choose before revealing the AI result</span></div>
+            <div class="answer-buttons" id="answers">
+              <button class="answer" data-answer="Circle">Circle</button>
+              <button class="answer" data-answer="Triangle">Triangle</button>
+              <button class="answer" data-answer="Square">Square</button>
+            </div>
+            <button class="button primary full" id="submitAnswer" disabled>Lock in prediction</button>
+          </div>
+        </article>
+
+        <aside class="panel analysis-panel">
+          <div class="panel-head"><span>MODEL ANALYSIS</span><span class="tag muted" id="modelState">DEMO MODEL</span></div>
+          <div class="model-placeholder" id="modelPlaceholder">
+            <div class="neural-icon">⌘</div>
+            <h3>AI analysis</h3>
+            <p>Connect a Teachable Machine image model to run real predictions. Demo mode is available to explore the interface.</p>
+            <button class="text-button" id="openSettings">Connect a model →</button>
+          </div>
+          <div id="predictionResult" class="prediction-result hidden">
+            <div class="prediction-label">TOP PREDICTION</div>
+            <div class="prediction-name" id="aiPrediction">—</div>
+            <div class="confidence-row"><span>Confidence</span><strong id="aiConfidence">—</strong></div>
+            <div class="confidence-track"><div id="confidenceBar"></div></div>
+            <div class="probabilities" id="probabilities"></div>
+          </div>
+          <div class="comparison hidden" id="comparison">
+            <div class="comparison-title">ROUND RESULT</div>
+            <div class="compare-row"><span>You</span><strong id="humanResult">—</strong></div>
+            <div class="compare-row"><span>AI</span><strong id="machineResult">—</strong></div>
+            <div class="insight" id="insight">Complete a round to see the comparison.</div>
+          </div>
+          <div class="model-settings hidden" id="settings">
+            <label for="modelUrl">Teachable Machine model URL</label>
+            <input id="modelUrl" type="url" placeholder="https://teachablemachine.withgoogle.com/models/…/">
+            <button class="button primary full" id="loadModel">Load image model</button>
+            <p class="tiny">Train an image project with classes named Circle, Triangle, and Square. Paste its shareable model URL. The model runs in your browser.</p>
+            <button class="text-button" id="closeSettings">Close settings</button>
+          </div>
+          <div class="panel-foot"><span class="pulse"></span><span id="engineStatus">Awaiting challenge</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="research" id="research">
+      <div class="section-heading"><div><div class="eyebrow">SESSION DATA</div><h2>Research snapshot</h2></div><button class="button secondary" id="exportCsv">Export CSV ↓</button></div>
+      <div class="metrics">
+        <div class="metric"><span>ROUNDS COMPLETED</span><strong id="roundsMetric">0</strong><small>this session</small></div>
+        <div class="metric"><span>YOUR ACCURACY</span><strong id="humanMetric">—</strong><small>correct predictions</small></div>
+        <div class="metric"><span>AI ACCURACY</span><strong id="aiMetric">—</strong><small>correct predictions</small></div>
+        <div class="metric"><span>HUMAN / AI AGREEMENT</span><strong id="agreementMetric">—</strong><small>same prediction</small></div>
+      </div>
+      <div class="research-grid">
+        <div class="panel chart-panel"><div class="panel-head"><span>PERFORMANCE BY CONDITION</span><span class="tag muted">LIVE</span></div><div id="conditionChart" class="bar-chart"><p class="empty-state">Complete a few rounds to populate the chart.</p></div></div>
+        <div class="panel log-panel"><div class="panel-head"><span>RECENT OBSERVATIONS</span><span class="tag muted">SESSION LOG</span></div><div id="observationLog"><p class="empty-state">Your experiment findings will appear here.</p></div></div>
+      </div>
+      <p class="privacy-note">Your responses and results stay in this browser tab. Refreshing the page clears the session. Export a CSV if you want to keep a copy.</p>
+    </section>
+
+    <section class="about" id="about">
+      <div class="eyebrow">THE IDEA</div><h2>Every disagreement<br>is a question worth testing.</h2>
+      <p>PatternMind is an educational prototype for exploring visual classification. It compares a person's answer with a machine-learning model's prediction across controlled image conditions. It is not a validated scientific instrument, and model confidence is not proof that a prediction is correct.</p>
+    </section>
+  </main>
+  <footer><span>PATTERNMIND / PROTOTYPE 0.1</span><span>BUILT FOR EXPLORATION</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
